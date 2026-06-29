@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flat Hunt · Northwick Park & Charing Cross</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#141a2b; --ink2:#2c3550;
+    --muted:#6b7488; --soft:#f0f2f9; --line:#e7eaf3; --primary:#4f46e5; --primary-d:#4338ca;
+    --primary-soft:#eef0ff; --good:#0a9d63; --good-soft:#e7f7ef; --gold:#b07b00; --gold-soft:#fbf2dc;
+    --over:#d6455d; --over-soft:#fde9ec;
+    --met:#9B0056; --picc:#003688; --jub:#919ca2; --bak:#B36305; --ovg:#EE7C0E; --nr:#8b95a8;
+    --shadow-s:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --shadow-m:0 6px 16px rgba(16,24,40,.08), 0 2px 6px rgba(16,24,40,.05);
+    --shadow-l:0 18px 40px rgba(16,24,40,.14);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:var(--primary);text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 90px}
+
+  .hero{position:relative;overflow:hidden;border-radius:22px;padding:30px 30px 26px;color:#fff;
+    background:linear-gradient(125deg,#4f46e5 0%,#6d4ae6 45%,#8b5cf6 100%);box-shadow:var(--shadow-m)}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle at center,rgba(255,255,255,.18),transparent 70%)}
+  .hero .ey{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+  .hero h1{font-size:31px;line-height:1.12;margin:8px 0 8px;font-weight:800;letter-spacing:-.01em}
+  .hero p{max-width:700px;opacity:.94;font-size:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .chips .c{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:500}
+
+  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;
+    margin:20px 0 4px;box-shadow:var(--shadow-s);position:sticky;top:12px;z-index:20}
+  .tab{flex:1;border:none;background:transparent;cursor:pointer;padding:13px 14px;border-radius:10px;
+    font-size:14.5px;font-weight:600;color:var(--muted);transition:.16s;display:flex;align-items:center;justify-content:center;gap:9px;text-align:center}
+  .tab .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;
+    background:var(--soft);color:var(--muted);font-size:12.5px;font-weight:800;transition:.16s}
+  .tab.on{background:var(--primary);color:#fff;box-shadow:var(--shadow-m)}
+  .tab.on .num{background:rgba(255,255,255,.25);color:#fff}
+  .tab:hover:not(.on){background:var(--soft);color:var(--ink)}
+  .tabsub{font-size:11.5px;font-weight:500;opacity:.8;display:block}
+
+  .intro{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:16px 0 18px;
+    box-shadow:var(--shadow-s);display:flex;gap:16px;align-items:flex-start}
+  .intro .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--primary-soft);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;font-size:20px}
+  .intro h2{font-size:16px;margin-bottom:3px}
+  .intro p{font-size:13.5px;color:var(--muted)}
+  .intro .lines{margin-top:10px;display:flex;flex-wrap:wrap;gap:7px}
+  .ll{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:var(--soft);border-radius:8px;padding:4px 9px;color:var(--ink2)}
+  .ld{width:11px;height:11px;border-radius:50%;flex:none}
+
+  .filters{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;
+    box-shadow:var(--shadow-s);display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-end}
+  .fgroup{display:flex;flex-direction:column;gap:5px}
+  .flabel{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  .seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+  .seg button{border:none;background:transparent;cursor:pointer;padding:7px 10px;border-radius:8px;
+    font-size:12.5px;font-weight:600;color:var(--muted);transition:.14s;white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--primary);box-shadow:var(--shadow-s)}
+  .seg button:hover:not(.on){color:var(--ink)}
+  .chiprow{display:flex;gap:7px;flex-wrap:wrap}
+  .chiptog{border:1px solid var(--line);background:#fff;cursor:pointer;padding:8px 11px;border-radius:10px;
+    font-size:12.5px;font-weight:600;color:var(--ink2);transition:.14s}
+  .chiptog.on{background:var(--good-soft);border-color:#9fe3c4;color:var(--good)}
+  .chiptog:hover:not(.on){border-color:#c9cee0}
+  .search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:9px 12px;border:1px solid transparent;min-width:180px}
+  .search:focus-within{border-color:var(--primary);background:#fff}
+  .search input{border:none;background:transparent;outline:none;font-size:13.5px;width:100%;color:var(--ink)}
+  select.sel{appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 30px 8px 11px;
+    font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer;
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px;background-repeat:no-repeat}
+  .resbar{display:flex;align-items:center;justify-content:space-between;margin:0 2px 14px}
+  .resbar .n{font-size:13.5px;color:var(--muted)} .resbar .n b{color:var(--ink)}
+  .clear{font-size:12.5px;color:var(--primary);cursor:pointer;font-weight:600;background:none;border:none}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;
+    box-shadow:var(--shadow-s);transition:transform .16s,box-shadow .16s,border-color .16s;position:relative}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-l);border-color:#d9deee}
+  .card.hero-pick{border-color:#c7b9ff;box-shadow:0 0 0 1px #c7b9ff, var(--shadow-m)}
+  .card.hero-pick::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;border-radius:18px 18px 0 0;
+    background:linear-gradient(90deg,var(--met),var(--picc))}
+  .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:2px}
+  .area-lbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--primary)}
+  .ribbon{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:7px;white-space:nowrap}
+  .rb-top{background:var(--primary-soft);color:var(--primary-d)}
+  .rb-val{background:var(--good-soft);color:var(--good)}
+  .rb-dual{background:linear-gradient(90deg,var(--met),var(--picc));color:#fff}
+  .card h3{font-size:17px;margin:4px 0 1px;letter-spacing:-.01em}
+  .where{font-size:12.5px;color:var(--muted)}
+  .linedots{display:flex;gap:6px;margin-top:9px}
+  .price{display:flex;align-items:baseline;gap:7px;margin:13px 0 1px}
+  .price .big{font-size:25px;font-weight:800;letter-spacing:-.02em}
+  .price .pcm{font-size:12px;color:var(--muted)}
+  .price .bmark{margin-left:auto;font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:7px}
+  .bm-in{background:var(--good-soft);color:var(--good)} .bm-st{background:var(--gold-soft);color:var(--gold)} .bm-ov{background:var(--over-soft);color:var(--over)}
+  .allin{font-size:11.5px;color:var(--gold);background:var(--gold-soft);border-radius:6px;padding:3px 7px;display:inline-block;margin-top:7px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
+  .tags span{font-size:11.5px;border-radius:7px;padding:4px 9px;background:var(--soft);color:var(--ink2);font-weight:500}
+  .tags .amen{background:var(--good-soft);color:var(--good);font-weight:600}
+  .commutes{margin:12px 0 2px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:11px}
+  .crow{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+  .crow .h{flex:none;width:18px;text-align:center}
+  .crow b{color:var(--ink)} .crow .sub{color:var(--muted)}
+  .note{font-size:12.5px;color:var(--muted);margin-top:11px;flex:1}
+  .view{margin-top:14px;text-align:center;background:var(--primary);color:#fff;font-weight:700;border-radius:11px;padding:11px;font-size:13.5px;transition:.14s}
+  .view:hover{background:var(--primary-d)}
+  .empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:16px}
+
+  footer{margin-top:40px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow-s)}
+  footer h4{font-size:13px;margin-bottom:5px;color:var(--ink)}
+  footer p{font-size:12.5px;color:var(--muted);margin-bottom:13px}
+  footer .savedlink{display:inline-block;margin-right:8px;margin-top:4px;background:var(--soft);border-radius:10px;padding:9px 13px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+  footer .savedlink:hover{background:var(--primary-soft);color:var(--primary)}
+  .hide{display:none!important}
+  @media(max-width:560px){.hero h1{font-size:25px}.tab .tabsub{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="ey">Flat hunt · for two 🏡</div>
+    <h1 id="heroTitle">One-bed flats near Northwick Park Hospital</h1>
+    <p id="heroText">A big pool of live one-bedroom rentals, sorted by how quick the commute is to the hospital — with travel times to Central London too. Filter it however you like. Switch to Tab 2 to plan for the Charing Cross move next year.</p>
+    <div class="chips">
+      <span class="c">👥 2 people</span>
+      <span class="c">🛏️ One-bed focus</span>
+      <span class="c">💷 ~£1,100–1,700</span>
+      <span class="c">🚇 Easy to Northwick Park</span>
+      <span class="c">🏙️ Central times shown</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="np"><span class="num">1</span><span>Now · Northwick Park<span class="tabsub">One-bed flats</span></span></button>
+    <button class="tab" data-tab="dual"><span class="num">2</span><span>Both hospitals · Dual commute<span class="tabsub">+ Charing Cross next year</span></span></button>
+  </div>
+
+  <div class="intro" id="intro-np">
+    <div class="ic">🚇</div>
+    <div>
+      <h2>One-beds, ranked by commute to the hospital</h2>
+      <p>Northwick Park station (5-min walk to the hospital) is on the Metropolitan line. Closest/quickest areas are Harrow-on-the-Hill, Kenton and Northwick Park itself; Wembley Park & Wealdstone add fast links to Central. Each card shows time to the hospital <i>and</i> to Zone 1 — use the filters to zero in.</p>
+      <div class="lines">
+        <span class="ll"><span class="ld" style="background:var(--met)"></span>Metropolitan</span>
+        <span class="ll"><span class="ld" style="background:var(--jub)"></span>Jubilee</span>
+        <span class="ll"><span class="ld" style="background:var(--bak)"></span>Bakerloo</span>
+        <span class="ll"><span class="ld" style="background:var(--ovg)"></span>Overground</span>
+        <span class="ll"><span class="ld" style="background:var(--picc)"></span>Piccadilly</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="intro hide" id="intro-dual">
+    <div class="ic">🎯</div>
+    <div>
+      <h2>One home, both hospitals — aim for the Rayners Lane corridor</h2>
+      <p><b>Charing Cross Hospital</b> is on Fulham Palace Road, <b>Hammersmith (W6 8RF)</b> — reached via <b>Barons Court</b> on the Piccadilly line (the hospital in Hammersmith, <i>not</i> Charing Cross station in central London). <b>Rayners Lane sits on BOTH the Metropolitan and Piccadilly lines</b>, so a flat there rides direct to Northwick Park <i>and</i> direct to the hospital with no changes. It's a longer but one-seat trip — and you'd never move again.</p>
+      <div class="lines">
+        <span class="ll"><span class="ld" style="background:var(--met)"></span>Metropolitan → Northwick Park</span>
+        <span class="ll"><span class="ld" style="background:var(--picc)"></span>Piccadilly → Charing Cross</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="fgroup"><span class="flabel">Max budget</span>
+      <div class="seg" id="seg-budget">
+        <button data-v="1200">≤£1.2k</button><button data-v="1300">≤£1.3k</button><button data-v="1400">≤£1.4k</button>
+        <button data-v="1500">≤£1.5k</button><button data-v="1600">≤£1.6k</button><button data-v="9999" class="on">Any</button>
+      </div>
+    </div>
+    <div class="fgroup"><span class="flabel">Type</span>
+      <div class="seg" id="seg-type"><button data-v="all" class="on">All</button><button data-v="Studio">Studio</button><button data-v="1 bed">1 bed</button></div>
+    </div>
+    <div class="fgroup"><span class="flabel">Furnishing</span>
+      <div class="seg" id="seg-furn"><button data-v="all" class="on">All</button><button data-v="Furnished">Furnished</button><button data-v="Unfurnished">Unfurn.</button></div>
+    </div>
+    <div class="fgroup"><span class="flabel">To Northwick Park</span>
+      <div class="seg" id="seg-np"><button data-v="15">≤15m</button><button data-v="20">≤20m</button><button data-v="25">≤25m</button><button data-v="999" class="on">Any</button></div>
+    </div>
+    <div class="fgroup"><span class="flabel">To Central</span>
+      <div class="seg" id="seg-cen"><button data-v="25">≤25m</button><button data-v="32">≤32m</button><button data-v="999" class="on">Any</button></div>
+    </div>
+    <div class="fgroup"><span class="flabel">Features</span>
+      <div class="chiprow">
+        <button class="chiptog" id="tog-garden">🌳 Garden</button>
+        <button class="chiptog" id="tog-balcony">🪟 Balcony</button>
+        <button class="chiptog" id="tog-parking">🅿️ Parking</button>
+        <button class="chiptog" id="tog-gym">🏋️ Gym</button>
+      </div>
+    </div>
+    <div class="fgroup"><span class="flabel">Area</span>
+      <select class="sel" id="sel-area"><option value="all">All areas</option></select>
+    </div>
+    <div class="fgroup" style="flex:1;min-width:170px"><span class="flabel">Search</span>
+      <div class="search">🔍<input id="q" placeholder="address, area…"></div>
+    </div>
+    <div class="fgroup"><span class="flabel">Sort by</span>
+      <select class="sel" id="sort">
+        <option value="best">Best match</option>
+        <option value="price-asc">Price: low → high</option>
+        <option value="price-desc">Price: high → low</option>
+        <option value="np">Commute: Northwick Park</option>
+        <option value="cen">Commute: Central</option>
+        <option value="dist">Closest to station</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="resbar">
+    <span class="n" id="count"></span>
+    <button class="clear" id="clearBtn">Reset filters</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <h4>Saved Rightmove searches</h4>
+    <p>
+      <a class="savedlink" href="https://www.rightmove.co.uk/property-to-rent/find.html?locationIdentifier=STATION%5E6797&radius=3.0&minBedrooms=1&maxBedrooms=1&maxPrice=1750&propertyTypes=flat" target="_blank">🔎 Northwick Park · 1-beds →</a>
+      <a class="savedlink" href="https://www.rightmove.co.uk/property-to-rent/find.html?searchLocation=Rayners+Lane+Station&useLocationIdentifier=true&locationIdentifier=STATION%5E7604&radius=3.0&propertyTypes=flat&minBedrooms=0&maxBedrooms=1&maxPrice=1750" target="_blank">🔎 Rayners Lane · dual commute →</a>
+    </p>
+    <h4>Good to know</h4>
+    <p><b>Commute times</b> are realistic door-to-door estimates by tube/bus — verify on the day with TfL Go or Citymapper. <b>"To Central"</b> means Zone 1 (Baker St / King's Cross / West End, whichever is fastest). Wealdstone & Wembley Park are notably quick into town. <b>Distances</b> are straight-line miles to the named station.</p>
+    <p>All listings were live on Rightmove on 29 Jun 2026. Furnishing isn't always stated on the listing — where it shows "Ask agent," confirm when you enquire. Rentals move fast, so some may let before you reach them.</p>
+  </footer>
+
+</div>
+
+<script>
+const L={met:'Metropolitan',picc:'Piccadilly',jub:'Jubilee',bak:'Bakerloo',ovg:'Overground',nr:'Chiltern / Rail'};
+const LC={met:'#9B0056',picc:'#003688',jub:'#919ca2',bak:'#B36305',ovg:'#EE7C0E',nr:'#8b95a8'};
+
+// areas -> commute presets [cmNP, cNP, cmCen, cCen, lines]
+const A={
+  harrow:[14,"~14 min · Met, 1 stop",32,"~32 min · Met to Baker St / King's Cross",["met","nr"]],
+  hill:[13,"~12–15 min · Met, 1 stop",32,"~32 min · Met to Baker St / King's Cross",["met","nr"]],
+  kenton:[15,"~15 min · close · Bakerloo/Overground",35,"~35 min · Bakerloo to Euston",["bak","ovg"]],
+  npark:[9,"~8–10 min · walk / 1 stop",35,"~35 min · Bakerloo to Euston",["bak","ovg"]],
+  wealdstone:[20,"~20 min · bus / Met",20,"~18–22 min · fast train to Euston ⚡",["bak","ovg","nr"]],
+  wembley:[21,"~20–22 min · Overground / bus",28,"~28 min · to Euston",["bak","ovg"]],
+  wpark:[18,"~17–20 min · Met, 2 stops",24,"~24 min · Jubilee (fast)",["met","jub"]],
+  rayners:[20,"~20 min · Met via Harrow-on-the-Hill",35,"~35 min · Met / Piccadilly",["met","picc"]],
+  nharrow:[18,"~18 min · Met",36,"~36 min · Met",["met"]],
+  sharrow:[22,"~22 min · Piccadilly + change",35,"~35 min · Piccadilly",["picc"]],
+  pinner:[20,"~20 min · Met",38,"~38 min · Met",["met"]],
+  kingsbury:[25,"~25 min · Jubilee + bus",28,"~28 min · Jubilee",["jub"]],
+  stanmore:[25,"~25 min · bus / Jubilee",32,"~32 min · Jubilee",["jub"]]
+};
+function mk(o){const p=A[o.a];return Object.assign({type:'1 bed',cmNP:p[0],cNP:p[1],cmCen:p[2],cCen:p[3],lines:p[4],
+  garden:!!o.g,balcony:!!o.b,parking:!!o.p,gym:!!o.y,furn:o.f||'Ask agent'},o);}
+
+// ---------- TAB 1: NORTHWICK PARK — one-beds ----------
+const npData=[
+  mk({a:'npark',area:'Northwick Park HA3',name:'Aon House',where:'Draycott Avenue',rent:1699,dist:'0.3 mi',distN:0.32,b:1,p:1,note:'The closest on the list — a modern apartment minutes from the hospital, with balcony and parking.',url:'https://www.rightmove.co.uk/properties/89624937'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Peterborough Road',where:'Peterborough Road',rent:1175,dist:'0.7 mi',distN:0.67,note:'Excellent-value 1-bed a short walk from Harrow-on-the-Hill — one of the cheapest well-placed options here.',url:'https://www.rightmove.co.uk/properties/88405626'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Station Road',where:'Station Road',rent:1250,dist:'0.9 mi',distN:0.89,note:'Affordable 1-bed right by Harrow town centre and the Met line. Great value for the location.',url:'https://www.rightmove.co.uk/properties/90085140'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Christchurch Avenue',where:'Christchurch Avenue',rent:1350,dist:'0.9 mi',distN:0.86,note:'Tidy 1-bed close to Harrow-on-the-Hill, walkable to shops and station.',url:'https://www.rightmove.co.uk/properties/147396332'}),
+  mk({a:'hill',area:'Harrow-on-the-Hill HA1',name:'Sheepcote Road',where:'Sheepcote Road',rent:1515,dist:'0.6 mi',distN:0.61,g:1,note:'Modern 1-bed, 8-min walk to Harrow-on-the-Hill (one stop from the hospital). Communal gardens and terraces.',url:'https://www.rightmove.co.uk/properties/90266094'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Carnegie House',where:'Peterborough Road',rent:1500,dist:'0.7 mi',distN:0.65,note:'1-bed in a purpose-built block near Harrow town centre; quick onto the Met line.',url:'https://www.rightmove.co.uk/properties/90176064'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Welldon Crescent',where:'Welldon Crescent',rent:1600,dist:'0.9 mi',distN:0.89,note:'Well-positioned 1-bed moments from Harrow-on-the-Hill station and the town centre.',url:'https://www.rightmove.co.uk/properties/90074652'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'College Road',where:'College Road',rent:1600,dist:'0.9 mi',distN:0.92,note:'1-bed on a popular road close to Harrow-on-the-Hill; central and convenient.',url:'https://www.rightmove.co.uk/properties/83442512'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Duffield Close',where:'Duffield Close',rent:1650,dist:'0.6 mi',distN:0.60,note:'Premium 1-bed very close to the station — smart and central in Harrow.',url:'https://www.rightmove.co.uk/properties/90090318'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Lexicon · Gayton Road',where:'Gayton Road',rent:1690,dist:'0.6 mi',distN:0.59,f:'Unfurnished',b:1,p:1,note:'Modern development by the station with balcony and parking. Unfurnished, so bring your own pieces.',url:'https://www.rightmove.co.uk/properties/83978600'}),
+  mk({a:'harrow',area:'Harrow HA1',name:'Curtis Court · Lyon Road',where:'Lyon Square',rent:1750,dist:'0.6 mi',distN:0.60,b:1,y:1,note:'Immaculate 1-bed with balcony and on-site gym in Harrow town centre. Slight budget stretch.',url:'https://www.rightmove.co.uk/properties/125588720'}),
+  mk({a:'kenton',area:'Kenton HA3',name:'Kenton',where:'Kenton, London',rent:1400,dist:'0.6 mi',distN:0.63,note:'1-bed in Kenton — right next to the hospital area, with quick links into town.',url:'https://www.rightmove.co.uk/properties/174982157'}),
+  mk({a:'kenton',area:'Kenton HA3',name:'Alicia Gardens',where:'Alicia Gardens',rent:1295,dist:'0.9 mi',distN:0.87,g:1,note:'Good-value 1-bed in Kenton with garden access — close to the hospital.',url:'https://www.rightmove.co.uk/properties/90198258'}),
+  mk({a:'kenton',area:'Kenton HA3',name:'Westfield Lane',where:'Westfield Lane',rent:1500,dist:'1.0 mi',distN:0.98,note:'Spacious double-bedroom flat moments from Kenton tube; 4-piece bathroom. Available mid-July.',url:'https://www.rightmove.co.uk/properties/90258066'}),
+  mk({a:'wealdstone',area:'Wealdstone HA3',name:'Spencer Road',where:'Spencer Road',rent:1225,dist:'1.7 mi',distN:1.66,f:'Furnished',g:1,p:1,note:'Furnished ground-floor 1-bed with large private garden, shed and parking. Newly decorated; fast trains to Euston nearby.',url:'https://www.rightmove.co.uk/properties/90212790'}),
+  mk({a:'wealdstone',area:'Wealdstone HA3',name:'Birchfield · Palmerston Road',where:'Palmerston Road',rent:1300,dist:'1.2 mi',distN:1.24,f:'Furnished',b:1,note:'Furnished 1-bed with balcony, handy for Harrow & Wealdstone and quick into Euston.',url:'https://www.rightmove.co.uk/properties/90117366'}),
+  mk({a:'wealdstone',area:'Wealdstone HA3',name:'Archery Close',where:'Archery Close',rent:1350,dist:'1.3 mi',distN:1.28,f:'Unfurnished',g:1,p:1,note:'Unfurnished 1-bed with garden and parking — good space for the money, fast to Central.',url:'https://www.rightmove.co.uk/properties/88414152'}),
+  mk({a:'wealdstone',area:'Wealdstone HA1',name:'Eastman Village',where:'Eastman Road',rent:1650,f:'Furnished',dist:'1.6 mi',distN:1.57,note:'Stylish brand-new build-to-rent development; superb fast-train links to Euston. Slight budget stretch.',url:'https://www.rightmove.co.uk/properties/89666058'}),
+  mk({a:'wembley',area:'Wembley HA0',name:'Byron Road',where:'Byron Road',rent:1400,dist:'1.2 mi',distN:1.15,note:'Well-presented 1-bed a short walk from North Wembley station; good links into town.',url:'https://www.rightmove.co.uk/properties/90227526'}),
+  mk({a:'wembley',area:'Wembley HA0',name:'Conifer Way',where:'Conifer Way',rent:1400,dist:'1.3 mi',distN:1.25,note:'Spacious, versatile 1-bed close to amenities and green space.',url:'https://www.rightmove.co.uk/properties/90260022'}),
+  mk({a:'wembley',area:'Wembley HA0',name:'Assisi Court',where:'Assisi Court',rent:1500,dist:'1.3 mi',distN:1.33,g:1,b:1,note:'1-bed with garden and balcony in a newer block — bright and well-kept.',url:'https://www.rightmove.co.uk/properties/89526414'}),
+  mk({a:'wembley',area:'Wembley HA0',name:'Motion',where:'Motion development',rent:1600,dist:'1.5 mi',distN:1.54,b:1,p:1,note:'Modern development flat with balcony and parking; smart and well-connected.',url:'https://www.rightmove.co.uk/properties/90118698'}),
+  mk({a:'wpark',area:'Wembley Park HA9',name:'Elmstead Avenue',where:'Elmstead Avenue',rent:1100,dist:'1.7 mi',distN:1.66,note:'The cheapest 1-bed here — handy for Wembley Park and its fast Jubilee line into the West End.',url:'https://www.rightmove.co.uk/properties/90227745'}),
+  mk({a:'wpark',area:'Wembley Park HA9',name:'Wembley Hill Road',where:'Wembley Hill Road',rent:1549,dist:'1.9 mi',distN:1.92,f:'Furnished',note:'Furnished 1-bed near Wembley Park; quick Jubilee links to Bond St & Westminster.',url:'https://www.rightmove.co.uk/properties/90059049'}),
+  mk({a:'wpark',area:'Wembley Park HA9',name:'Quadrant Court',where:'Wembley Park',rent:1600,dist:'2.0 mi',distN:2.04,note:'1-bed in Wembley Park, available now. Fast Jubilee into Central, Met to the hospital.',url:'https://www.rightmove.co.uk/properties/173175110'}),
+  mk({a:'wpark',area:'Wembley Park HA9',name:'Empire Way',where:'Empire Way',rent:1600,dist:'2.0 mi',distN:2.04,note:'1-bed on Empire Way in the heart of Wembley Park, steps from shops and the station.',url:'https://www.rightmove.co.uk/properties/90086688'}),
+  mk({a:'rayners',area:'Rayners Lane HA2',name:'Imperial Drive',where:'Imperial Drive',rent:1350,dist:'2.2 mi',distN:2.21,f:'Furnished',note:'Furnished 1-bed by Rayners Lane (Met + Piccadilly) — a touch cheaper, and ideal if Charing Cross is on the horizon.',url:'https://www.rightmove.co.uk/properties/90204684'}),
+  mk({a:'rayners',area:'Rayners Lane HA2',name:'Imperial Drive',where:'Imperial Drive',rent:1400,dist:'2.2 mi',distN:2.21,f:'Furnished',note:'Furnished 1-bed moments from Rayners Lane station; brilliantly connected on two lines.',url:'https://www.rightmove.co.uk/properties/90254034'}),
+  mk({a:'nharrow',area:'North Harrow HA2',name:'Woodberry Avenue',where:'Woodberry Avenue',rent:1300,dist:'1.8 mi',distN:1.77,note:'Good-value 1-bed in quiet North Harrow, on the direct Met line to the hospital.',url:'https://www.rightmove.co.uk/properties/89105835'}),
+  mk({a:'sharrow',area:'South Harrow HA2',name:'Walton Avenue',where:'Walton Avenue',rent:1400,dist:'2.6 mi',distN:2.64,note:'1-bed in South Harrow (Piccadilly line); also a strong base for the Charing Cross commute.',url:'https://www.rightmove.co.uk/properties/90118059'}),
+  mk({a:'kingsbury',area:'Kingsbury NW9',name:'Kingsbury Road',where:'Kingsbury Road',rent:1500,dist:'2.3 mi',distN:2.34,g:1,note:'1-bed with garden in Kingsbury; the Jubilee line is fast into Central.',url:'https://www.rightmove.co.uk/properties/90144909'}),
+  mk({a:'stanmore',area:'Stanmore HA7',name:'Honeypot Lane',where:'Honeypot Lane',rent:1550,dist:'1.9 mi',distN:1.87,g:1,note:'1-bed with garden towards Stanmore; greener surroundings, Jubilee into town.',url:'https://www.rightmove.co.uk/properties/89162523'})
+];
+
+// ---------- TAB 2: DUAL COMMUTE ----------
+const dualData=[
+  {area:"Rayners Lane HA2",name:"Imperial Drive",where:"Imperial Drive, Harrow",rent:1400,allin:null,type:"1 bed",furn:"Furnished",lines:["met","picc"],dist:"0.11 mi",distN:0.11,cNP:"~18–22 min · Met",cmNP:20,cCX:"~45–50 min · Piccadilly direct to Barons Court (no change)",cCen:"~35 min · Met / Piccadilly",cmCen:35,gym:false,garden:false,balcony:false,parking:false,tier:"dual",note:"The dual-commute hero: furnished 1-bed ~2 min from Rayners Lane, on BOTH the Met (→ Northwick Park) and Piccadilly (→ Charing Cross). One home, both hospitals, no changes.",url:"https://www.rightmove.co.uk/properties/90254034"},
+  {area:"Rayners Lane HA2",name:"Carmine Court",where:"Imperial Drive, Harrow",rent:1400,allin:null,type:"1 bed",furn:"Ask agent",lines:["met","picc"],dist:"0.14 mi",distN:0.14,cNP:"~18–22 min · Met",cmNP:20,cCX:"~45–50 min · Piccadilly direct to Barons Court (no change)",cCen:"~35 min · Met / Piccadilly",cmCen:35,gym:false,garden:false,balcony:false,parking:false,tier:"dual",note:"Spacious 1-bed in the Carmine Court development, right by the dual-line station. Shops & restaurants on the doorstep.",url:"https://www.rightmove.co.uk/properties/89970648"},
+  {area:"Rayners Lane HA2",name:"Carmine Court",where:"202 Imperial Drive",rent:1473,allin:null,type:"Studio",furn:"Ask agent",lines:["met","picc"],dist:"0.13 mi",distN:0.13,cNP:"~18–22 min · Met",cmNP:20,cCX:"~45–50 min · Piccadilly direct to Barons Court (no change)",cCen:"~35 min · Met / Piccadilly",cmCen:35,gym:false,garden:false,balcony:false,parking:false,tier:"dual",note:"Larger-than-average studio with decked terrace and separate kitchen, steps from the dual-line station.",url:"https://www.rightmove.co.uk/properties/90242496"},
+  {area:"Harrow HA1",name:"Dandi on the Hill · Apex House",where:"Harrow town centre",rent:1311,allin:"BTR — confirm what's included",type:"Studio",furn:"Furnished",lines:["met","nr"],dist:"1.5 mi",distN:1.46,cNP:"~15 min · Met, 1 stop",cmNP:15,cCX:"~50–55 min · Met to Rayners Lane + Piccadilly (1 change)",cCen:"~32 min · Met to Baker St / King's Cross",cmCen:32,gym:true,garden:false,balcony:false,parking:false,tier:"amen",note:"Furnished luxury studio with on-site gym, cinema and co-working. Cheapest amenity-rich option; quick to Northwick Park, one change for Charing Cross.",url:"https://www.rightmove.co.uk/properties/90216798"},
+  {area:"Pinner HA5",name:"Prosperity Villas",where:"Dawlish Drive, Pinner",rent:1500,allin:null,type:"1 bed",furn:"Ask agent",lines:["met"],dist:"0.76 mi",distN:0.76,cNP:"~20 min · Met",cmNP:20,cCX:"~50–55 min · change at Rayners Lane to Piccadilly",cCen:"~38 min · Met",cmCen:38,gym:false,garden:false,balcony:false,parking:false,tier:"val",note:"Luxury 1-bed near Pinner & North Harrow, a short hop from Rayners Lane for the Piccadilly link. Leafy and calm.",url:"https://www.rightmove.co.uk/properties/90267873"},
+  {area:"Harrow HA1",name:"Ferme House · Greenhill Way",where:"Greenhill Way, Harrow",rent:1246,allin:"Zero-deposit option",type:"Studio",furn:"Ask agent",lines:["met","nr"],dist:"1.7 mi",distN:1.71,cNP:"~15–18 min · Met",cmNP:16,cCX:"~50–55 min · 1 change at Rayners Lane",cCen:"~32 min · Met to Baker St / King's Cross",cmCen:32,gym:false,garden:false,balcony:false,parking:false,tier:"val",note:"Modern studio with nicely designed communal spaces and an on-site team, moments from Harrow town centre. Strong budget pick.",url:"https://www.rightmove.co.uk/properties/90216801"},
+  {area:"Wealdstone HA3",name:"Spencer Road",where:"Spencer Road, Harrow",rent:1225,allin:null,type:"1 bed",furn:"Furnished",lines:["bak","ovg"],dist:"2.3 mi",distN:2.32,cNP:"~20 min · bus / Overground",cmNP:20,cCX:"~55 min · 1–2 changes",cCen:"~20 min · fast train to Euston ⚡",cmCen:20,gym:false,garden:true,balcony:false,parking:true,tier:"val",note:"Furnished ground-floor 1-bed with large private garden, shed & parking. Best for Northwick Park and superb into Central; longer to Charing Cross.",url:"https://www.rightmove.co.uk/properties/90212790"},
+  {area:"Harrow-on-the-Hill HA1",name:"Sheepcote Road",where:"Sheepcote Road, Harrow",rent:1515,allin:null,type:"1 bed",furn:"Ask agent",lines:["met","nr"],dist:"1.8 mi",distN:1.84,cNP:"~12–15 min · Met, 1 stop",cmNP:13,cCX:"~50–55 min · 1 change at Rayners Lane",cCen:"~32 min · Met to Baker St / King's Cross",cmCen:32,gym:false,garden:true,balcony:false,parking:false,tier:"top",note:"Modern 1-bed near Harrow-on-the-Hill with communal gardens. Excellent for Northwick Park; one change for Charing Cross.",url:"https://www.rightmove.co.uk/properties/90266094"},
+  {area:"Harrow HA1",name:"Curtis Court",where:"Lyon Road, Harrow",rent:1750,allin:"On-site gym",type:"1 bed",furn:"Ask agent",lines:["met","nr"],dist:"1.8 mi",distN:1.76,cNP:"~15 min · Met",cmNP:15,cCX:"~50–55 min · 1 change at Rayners Lane",cCen:"~32 min · Met to Baker St / King's Cross",cmCen:32,gym:true,garden:false,balcony:true,parking:false,tier:"amen",note:"Immaculate 1-bed with balcony and on-site gym in central Harrow. A touch over budget, but smart and gym-equipped.",url:"https://www.rightmove.co.uk/properties/125588720"},
+  {area:"Wealdstone HA1",name:"Eastman Village",where:"Eastman Road, Harrow",rent:1650,allin:"BTR — confirm what's included",type:"1 bed",furn:"Furnished",lines:["bak","ovg"],dist:"1.8 mi",distN:1.80,cNP:"~20 min · bus / Met",cmNP:20,cCX:"~55 min · 1–2 changes",cCen:"~20 min · fast train to Euston ⚡",cmCen:20,gym:false,garden:false,balcony:false,parking:false,tier:"amen",note:"Stunning brand-new build-to-rent development in Harrow; superb fast links to Euston. Best for Northwick Park; longer to Charing Cross.",url:"https://www.rightmove.co.uk/properties/89666058"}
+];
+
+let tab='np';
+const state={budget:9999,type:'all',furn:'all',np:999,cen:999,garden:false,balcony:false,parking:false,gym:false,area:'all',q:'',sort:'best'};
+const tierRank={dual:0,top:1,val:2,amen:3};
+const grid=document.getElementById('grid'),countEl=document.getElementById('count');
+const dataset=()=>tab==='np'?npData:dualData;
+
+function bmark(r){if(r<=1600)return['bm-in','In budget'];if(r<=1700)return['bm-st','Slight stretch'];return['bm-ov','Over budget'];}
+function ribbon(d){
+  if(d.tier==='dual')return'<span class="ribbon rb-dual">★ Dual match</span>';
+  if(d.tier==='top')return'<span class="ribbon rb-top">Top pick</span>';
+  if(d.tier==='val'&&tab==='dual')return'<span class="ribbon rb-val">Best value</span>';
+  if(d.tier==='amen'&&tab==='dual')return d.gym?'<span class="ribbon rb-top">Has gym</span>':'';
+  if(d.cmNP<=12)return'<span class="ribbon rb-top">Closest to hospital</span>';
+  if(d.rent<=1300)return'<span class="ribbon rb-val">Great value</span>';
+  if(d.cmCen<=22)return'<span class="ribbon rb-val">Fast to Central</span>';
+  return'';
+}
+function dots(ls){return'<div class="linedots">'+ls.map(l=>`<span class="ld" title="${L[l]} line" style="width:13px;height:13px;background:${LC[l]};box-shadow:0 0 0 2px #fff,0 0 0 3px ${LC[l]}33"></span>`).join('')+'</div>';}
+
+function cardHTML(d){
+  const [bm,bl]=bmark(d.rent);
+  let rows=`<div class="crow"><span class="h">🏥</span><span><b>Northwick Park</b> · <span class="sub">${d.cNP}</span></span></div>`;
+  if(d.cCX)rows+=`<div class="crow"><span class="h">🏥</span><span><b>Charing Cross Hosp.</b> <span class="sub">Hammersmith W6 · ${d.cCX}</span></span></div>`;
+  rows+=`<div class="crow"><span class="h">🏙️</span><span><b>Central</b> · <span class="sub">${d.cCen}</span></span></div>`;
+  const feats=[];
+  if(d.garden)feats.push('<span class="amen">🌳 Garden</span>');
+  if(d.balcony)feats.push('<span class="amen">🪟 Balcony</span>');
+  if(d.parking)feats.push('<span class="amen">🅿️ Parking</span>');
+  if(d.gym)feats.push('<span class="amen">🏋️ Gym</span>');
+  return `<div class="card ${d.tier==='dual'?'hero-pick':''}">
+    <div class="ctop"><span class="area-lbl">${d.area}</span>${ribbon(d)}</div>
+    <h3>${d.name}</h3>
+    <div class="where">${d.where} · ${d.dist} from station</div>
+    ${dots(d.lines)}
+    <div class="price"><span class="big">£${d.rent.toLocaleString()}</span><span class="pcm">pcm</span><span class="bmark ${bm}">${bl}</span></div>
+    ${d.allin?`<div class="allin">${d.allin}</div>`:''}
+    <div class="tags"><span>${d.type}</span><span>${d.furn}</span>${feats.join('')}</div>
+    <div class="commutes">${rows}</div>
+    <div class="note">${d.note}</div>
+    <a class="view" href="${d.url}" target="_blank">View on Rightmove →</a>
+  </div>`;
+}
+
+function populateAreas(){
+  const sel=document.getElementById('sel-area');
+  const areas=[...new Set(dataset().map(d=>d.area))].sort();
+  sel.innerHTML='<option value="all">All areas</option>'+areas.map(a=>`<option value="${a}">${a}</option>`).join('');
+}
+function render(){
+  let rows=dataset().filter(d=>{
+    if(d.rent>state.budget)return false;
+    if(state.type!=='all'&&d.type!==state.type)return false;
+    if(state.furn!=='all'&&d.furn!==state.furn)return false;
+    if(d.cmNP>state.np)return false;
+    if(d.cmCen>state.cen)return false;
+    if(state.garden&&!d.garden)return false;
+    if(state.balcony&&!d.balcony)return false;
+    if(state.parking&&!d.parking)return false;
+    if(state.gym&&!d.gym)return false;
+    if(state.area!=='all'&&d.area!==state.area)return false;
+    if(state.q){const t=(d.name+' '+d.where+' '+d.area+' '+d.note).toLowerCase();if(!t.includes(state.q.toLowerCase()))return false;}
+    return true;
+  });
+  const s=state.sort;
+  rows.sort((a,b)=>{
+    if(s==='price-asc')return a.rent-b.rent;
+    if(s==='price-desc')return b.rent-a.rent;
+    if(s==='np')return a.cmNP-b.cmNP||a.rent-b.rent;
+    if(s==='cen')return a.cmCen-b.cmCen||a.rent-b.rent;
+    if(s==='dist')return a.distN-b.distN;
+    if(tab==='dual')return tierRank[a.tier]-tierRank[b.tier]||a.rent-b.rent;
+    return a.cmNP-b.cmNP||a.rent-b.rent;
+  });
+  grid.innerHTML=rows.length?rows.map(cardHTML).join(''):'<div class="empty">No flats match these filters. Try widening your budget or clearing a filter.</div>';
+  countEl.innerHTML=`<b>${rows.length}</b> of ${dataset().length} shown`;
+}
+
+function seg(id,key,cast){document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  state[key]=cast?cast(b.dataset.v):b.dataset.v;render();}));}
+seg('seg-budget','budget',v=>+v);seg('seg-type','type');seg('seg-furn','furn');seg('seg-np','np',v=>+v);seg('seg-cen','cen',v=>+v);
+function tog(id,key){document.getElementById(id).addEventListener('click',function(){this.classList.toggle('on');state[key]=this.classList.contains('on');render();});}
+tog('tog-garden','garden');tog('tog-balcony','balcony');tog('tog-parking','parking');tog('tog-gym','gym');
+document.getElementById('sel-area').addEventListener('change',function(){state.area=this.value;render();});
+document.getElementById('q').addEventListener('input',function(){state.q=this.value;render();});
+document.getElementById('sort').addEventListener('change',function(){state.sort=this.value;render();});
+
+function resetFilters(){
+  Object.assign(state,{budget:9999,type:'all',furn:'all',np:999,cen:999,garden:false,balcony:false,parking:false,gym:false,area:'all',q:'',sort:'best'});
+  document.querySelectorAll('.seg').forEach(s=>{const def=s.id==='seg-np'||s.id==='seg-cen'?'999':(s.id==='seg-budget'?'9999':'all');s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===def));});
+  ['tog-garden','tog-balcony','tog-parking','tog-gym'].forEach(i=>document.getElementById(i).classList.remove('on'));
+  document.getElementById('sel-area').value='all';document.getElementById('q').value='';document.getElementById('sort').value='best';
+}
+document.getElementById('clearBtn').addEventListener('click',()=>{resetFilters();render();});
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');tab=t.dataset.tab;
+  document.getElementById('intro-np').classList.toggle('hide',tab!=='np');
+  document.getElementById('intro-dual').classList.toggle('hide',tab!=='dual');
+  document.getElementById('heroTitle').textContent=tab==='np'?'One-bed flats near Northwick Park Hospital':'One home, both hospitals';
+  document.getElementById('heroText').textContent=tab==='np'
+    ?'A big pool of live one-bedroom rentals, sorted by how quick the commute is to the hospital — with travel times to Central London too. Filter it however you like. Switch to Tab 2 to plan for the Charing Cross move next year.'
+    :'Flats commutable to BOTH Northwick Park now and Charing Cross Hospital in Hammersmith (W6 8RF) next year — so you only move once. The Rayners Lane corridor (Metropolitan + Piccadilly) is the sweet spot.';
+  resetFilters();populateAreas();render();
+}));
+
+populateAreas();render();
+</script>
+</body>
+</html>
